@@ -1,8 +1,6 @@
-from pathlib import Path
-
-import numpy as np
-
 import itertools
+
+
 def octal_rep(input):
     return int(oct(input)[2:])
 
@@ -28,30 +26,32 @@ def divide(input, n):
 def replace_n(input, a, b):
     return int(str(input).replace(str(a), str(b)))
 
+
 EXAMPLE_INSTRUCTIONS = [
-        octal_rep,
-        delete,
-        lambda x: add_digit(x, 9),
-        lambda x: multiply(x, 9),
-        lambda x: divide(x, 2),
-        lambda x: replace_n(x, 1, 9),
-    ]
-ACTUAL_INSTRUCTIONS =  [
-        octal_rep,
-        delete,
-        lambda x: add_digit(x, 3),
-        lambda x: add_digit(x, 6),
-        lambda x: multiply(x, 7),
-        lambda x: multiply(x, 9),
-        lambda x: divide(x, 3),
-        lambda x: replace_n(x, 0, 9),
-        lambda x: replace_n(x, 1, 9),
-    ]
+    octal_rep,
+    delete,
+    lambda x: add_digit(x, 9),
+    lambda x: multiply(x, 9),
+    lambda x: divide(x, 2),
+    lambda x: replace_n(x, 1, 9),
+]
+ACTUAL_INSTRUCTIONS = [
+    octal_rep,
+    delete,
+    lambda x: add_digit(x, 3),
+    lambda x: add_digit(x, 6),
+    lambda x: multiply(x, 7),
+    lambda x: multiply(x, 9),
+    lambda x: divide(x, 3),
+    lambda x: replace_n(x, 0, 9),
+    lambda x: replace_n(x, 1, 9),
+]
+
 
 def main1():
     instructions = ACTUAL_INSTRUCTIONS
-    possibilities= set()
-    all_operations = itertools.permutations(instructions*3, 3)
+    possibilities = set()
+    all_operations = itertools.permutations(instructions * 3, 3)
     for operations in all_operations:
         number = 0
         for op in operations:
@@ -59,7 +59,6 @@ def main1():
         possibilities.add(number)
     print(possibilities)
     print(sum(possibilities))
-    
 
 
 def main2():

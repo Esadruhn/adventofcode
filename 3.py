@@ -47,7 +47,7 @@ def count_squares_rotated(grid):
     if n <= 1:
         return 0
     result = 0
-    for r in range(0, n):
+    for r in range(n):
         for i in range(1, n):
             for h in range(n - i - r):
                 for w in range(r, n - i):

@@ -1,7 +1,5 @@
 from pathlib import Path
 
-import numpy as np
-
 COLORS = {"r", "g", "b", "o", "y", "v"}
 SPECIAL = "?"
 
