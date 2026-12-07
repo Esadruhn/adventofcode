@@ -62,29 +62,55 @@ def load_data() -> tuple[
     return is_between, is_between_edge, is_at, is_relative_to
 
 
-def main1(shovel: str = SHOVEL):
+def is_equal_between(is_equal, is_between, is_between_edge):
+    edge_to_middle: defaultdict[tuple[str, str], set[str]] = defaultdict(set)
+    for middle, edges in is_between.items():
+        for a, b in edges:
+            coords = tuple(sorted((a, b)))
+            for equal_middle in edge_to_middle[coords]:
+                is_equal[equal_middle].add(middle)
+            is_equal[middle] |= edge_to_middle[coords]
+            edge_to_middle[coords].add(middle)
+
+    reversed_edge = defaultdict(set)
+    for edge, v in is_between_edge.items():
+        for middle, b in v:
+            edge_key = (middle, b)
+            for equal_middle in reversed_edge[edge_key]:
+                is_equal[equal_middle].add(middle)
+            is_equal[edge] |= reversed_edge[edge_key]
+            reversed_edge[edge_key].add(edge)
+
+
+def main1(shovel: str):
     is_between, is_between_edge, is_at, is_relative_to = load_data()
-    print(f"{is_between=}")
-    print(f"{is_between_edge=}")
-    print(f"{is_at=}")
-    print(f"{is_relative_to=}")
-    to_visit = {shovel}
-    visited = set()
+    is_equal: defaultdict[str, set[str]] = defaultdict(set)
+    is_equal_between(is_equal, is_between, is_between_edge)
+    # print(f"{is_between=}")
+    # print(f"{is_between_edge=}")
+    # print(f"{is_at=}")
+    # print(f"{is_relative_to=}")
+    # equals_for_print = {c: d for c, d in is_equal.items() if len(d) > 0}
+    # print(f"{equals_for_print=}")
+    to_visit: set[str] = {shovel}
     while True:
         if shovel in is_at:
-            print(f"{is_at[shovel]=}")
+            print(f"{shovel} is at {is_at[shovel]}")
             return
         looking_for = to_visit.pop()
-        visited.add(looking_for)
+        next_to_visit: set[str] = set()
         if looking_for in is_at:
             # Go back and re-calculate the previous ones
-            to_visit |= {c.name for c in is_relative_to[looking_for]}
-            to_visit |= {a for a, _ in is_between_edge[looking_for]}
-            to_visit |= {b for _, b in is_between_edge[looking_for]}
-            to_visit |= {a for a, _ in is_between[looking_for]}
-            to_visit |= {b for _, b in is_between[looking_for]}
+            for duplicate in is_equal[looking_for] | {looking_for}:
+                is_at[duplicate] = is_at[looking_for]
+                next_to_visit.add(duplicate)
+                next_to_visit |= {c.name for c in is_relative_to[duplicate]}
+                next_to_visit |= {a for a, _ in is_between_edge[duplicate]}
+                next_to_visit |= {b for _, b in is_between_edge[duplicate]}
+                next_to_visit |= {a for a, _ in is_between[duplicate]}
+                next_to_visit |= {b for _, b in is_between[duplicate]}
+                to_visit |= next_to_visit
             continue
-        next_to_visit: set[str] = set()
 
         for relative in is_relative_to[looking_for]:
             if relative.name in is_at:
@@ -118,8 +144,7 @@ def main1(shovel: str = SHOVEL):
             print(f"Found {looking_for} at {is_at[looking_for]}")
             to_visit |= next_to_visit
         else:
-            to_visit |= next_to_visit - visited - set(is_at.keys())
-
+            to_visit |= next_to_visit - set(is_at.keys())
         # print(f"To visit: {to_visit}")
 
 
@@ -128,5 +153,5 @@ def main2():
 
 
 if __name__ == "__main__":
-    # main1()
-    main2()
+    main1("SHOVEL")
+    # main2()
