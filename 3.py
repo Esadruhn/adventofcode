@@ -8,75 +8,42 @@ def print_grid(grid):
         print(line)
 
 
-def load_data():
-    txt = Path("3.txt").read_text()
-    grids = []
+def text_to_grid(input: str):
     grid = []
-    for line in txt.split("\n"):
+    for line in input.split("\n"):
         if len(line.strip()) == 0:
-            if len(grid) > 0:
-                grids.append(np.array(grid))
-                grid = []
             continue
         grid.append([c for c in line])
-    if len(grid) > 0:
-        grids.append(np.array(grid))
-    return grids
+    return np.array(grid)
 
 
-def count_squares(grid):
-    n = len(grid)
-    if n <= 1:
+def n_squares(grid: np.array):
+    if len(grid) <= 1:
         return 0
-    result = 0
-    for i in range(1, n):
-        for h in range(n - i):
-            for w in range(n - i):
-                grid_contains = (
-                    grid[h, w] == "#"
-                    and grid[h, w + i] == "#"
-                    and grid[h + i, w] == "#"
-                    and grid[h + i, w + i] == "#"
-                )
-                result += 1 if grid_contains else 0
-    return result
-
-
-def count_squares_rotated(grid):
     n = len(grid)
-    if n <= 1:
-        return 0
-    result = 0
-    for r in range(n):
-        for i in range(1, n):
-            for h in range(n - i - r):
-                for w in range(r, n - i):
-                    A = grid[h, w]
-                    B = grid[h + r, w + i]
-                    C = grid[h + i, w - r]
-                    D = grid[h + i + r, w + i - r]
-                    grid_contains = A == "#" and B == "#" and C == "#" and D == "#"
-                    # print(f"len square {i=},{h=},{w=},{r=}")
-                    # print(f"{A=},{B=},{C=},{D=}")
 
-                    result += 1 if grid_contains else 0
-    return result
+    return (
+        1
+        if grid[0][0] == grid[0][n - 1] == grid[n - 1][0] == grid[n - 1][n - 1] == "#"
+        else 0
+    ) + (
+        n_squares(grid[: n - 1, : n - 1])
+        + n_squares(grid[1:n, 1:n])
+        + n_squares(grid[1:n, : n - 1])
+        + n_squares(grid[: n - 1, 1:n])
+    )
 
 
-def main1():
-    grids = load_data()
-    for grid in grids:
-        print_grid(grid)
-        print(count_squares(grid))
+def main_1():
+    grid = text_to_grid(Path("3.txt").read_text())
+    # print_grid(grid)
+    print(n_squares(grid))
 
 
-def main2():
-    grids = load_data()
-    for grid in grids:
-        # print_grid(grid)
-        print(count_squares_rotated(grid))
+def main_2():
+    pass
 
 
 if __name__ == "__main__":
-    # main1()
-    main2()
+    main_1()
+    main_2()
