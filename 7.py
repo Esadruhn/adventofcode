@@ -96,7 +96,9 @@ def main1(shovel: str):
     is_equal: defaultdict[str, set[str]] = defaultdict(set)
     is_equal_between(is_equal, is_between, is_between_edge)
     is_equal_at(is_equal, is_at)
-    to_visit: set[str] = {shovel}
+    to_visit: list[str] = [shovel]
+    visited = []
+    tree = defaultdict(set)
     while True:
         if shovel in is_at:
             print(f"{shovel} is at {is_at[shovel]}")
@@ -106,15 +108,17 @@ def main1(shovel: str):
         if looking_for in is_at:
             # Go back and re-calculate the previous ones
             is_equal_at(is_equal, is_at)
-            for duplicate in is_equal[looking_for] | {looking_for}:
-                is_at[duplicate] = is_at[looking_for]
-                next_to_visit.add(duplicate)
-                next_to_visit |= {c.name for c in is_relative_to[duplicate]}
-                next_to_visit |= {a for a, _ in is_between_edge[duplicate]}
-                next_to_visit |= {b for _, b in is_between_edge[duplicate]}
-                next_to_visit |= {a for a, _ in is_between[duplicate]}
-                next_to_visit |= {b for _, b in is_between[duplicate]}
-                to_visit |= next_to_visit
+            # for duplicate in is_equal[looking_for] | {looking_for}:
+            #     is_at[duplicate] = is_at[looking_for]
+            #     next_to_visit.add(duplicate)
+            #     next_to_visit |= {c.name for c in is_relative_to[duplicate]}
+            #     next_to_visit |= {a for a, _ in is_between_edge[duplicate]}
+            #     next_to_visit |= {b for _, b in is_between_edge[duplicate]}
+            #     next_to_visit |= {a for a, _ in is_between[duplicate]}
+            #     next_to_visit |= {b for _, b in is_between[duplicate]}
+
+            to_visit = list(tree[looking_for])
+            print(f"{looking_for} is at {is_at[looking_for]}: backtracking {to_visit}")
             continue
 
         for relative in is_relative_to[looking_for]:
@@ -132,8 +136,9 @@ def main1(shovel: str):
                     (is_at[a][0] + is_at[b][0]) // 2,
                     (is_at[a][1] + is_at[b][1]) // 2,
                 )
-            else:
+            elif a not in is_at:
                 next_to_visit.add(a)
+            elif b not in is_at:
                 next_to_visit.add(b)
         for middle, other_edge in is_between_edge[looking_for]:
             if middle in is_at and other_edge in is_at:
@@ -141,15 +146,39 @@ def main1(shovel: str):
                     2 * is_at[middle][0] - is_at[other_edge][0],
                     2 * is_at[middle][1] - is_at[other_edge][1],
                 )
-            else:
+            elif middle not in is_at:
                 next_to_visit.add(middle)
+            elif other_edge not in is_at:
                 next_to_visit.add(other_edge)
 
         if looking_for in is_at:
-            print(f"Found {looking_for} at {is_at[looking_for]}")
-            to_visit |= next_to_visit
+            is_equal_at(is_equal, is_at)
+            # for duplicate in is_equal[looking_for] | {looking_for}:
+            #     is_at[duplicate] = is_at[looking_for]
+            #     next_to_visit.add(duplicate)
+            #     next_to_visit |= {c.name for c in is_relative_to[duplicate]}
+            #     next_to_visit |= {a for a, _ in is_between_edge[duplicate]}
+            #     next_to_visit |= {b for _, b in is_between_edge[duplicate]}
+            #     next_to_visit |= {a for a, _ in is_between[duplicate]}
+            #     next_to_visit |= {b for _, b in is_between[duplicate]}
+
+            to_visit = list(tree[looking_for])
+            print(
+                f"{looking_for} is found at {is_at[looking_for]}: backtracking {to_visit}"
+            )
         else:
-            to_visit |= next_to_visit - set(is_at.keys())
+            for n in next_to_visit:
+                if len(tree[n]) == 0 and n not in visited:
+                    tree[n].add(looking_for)
+            if looking_for not in visited:
+                visited.append(looking_for)
+            to_visit.extend(
+                [n for n in next_to_visit if n not in to_visit and n not in visited]
+            )
+            print(
+                f"Did not find {looking_for}, next to visit {next_to_visit}: {to_visit}"
+            )
+            # to_visit |= next_to_visit - set(is_at.keys())
         # print(f"To visit: {to_visit}")
 
 
@@ -158,5 +187,5 @@ def main2():
 
 
 if __name__ == "__main__":
-    main1("SHOVEL")
-    # main2()
+    # main1("SHOVEL")
+    main2()
