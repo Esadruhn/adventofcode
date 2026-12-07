@@ -82,16 +82,20 @@ def is_equal_between(is_equal, is_between, is_between_edge):
             reversed_edge[edge_key].add(edge)
 
 
+def is_equal_at(is_equal, is_at):
+    reversed = defaultdict(set)
+    for node, coords in is_at.items():
+        is_equal[node] |= reversed[coords]
+        for d in reversed[coords]:
+            is_equal[d].add(node)
+        reversed[coords].add(node)
+
+
 def main1(shovel: str):
     is_between, is_between_edge, is_at, is_relative_to = load_data()
     is_equal: defaultdict[str, set[str]] = defaultdict(set)
     is_equal_between(is_equal, is_between, is_between_edge)
-    # print(f"{is_between=}")
-    # print(f"{is_between_edge=}")
-    # print(f"{is_at=}")
-    # print(f"{is_relative_to=}")
-    # equals_for_print = {c: d for c, d in is_equal.items() if len(d) > 0}
-    # print(f"{equals_for_print=}")
+    is_equal_at(is_equal, is_at)
     to_visit: set[str] = {shovel}
     while True:
         if shovel in is_at:
@@ -101,6 +105,7 @@ def main1(shovel: str):
         next_to_visit: set[str] = set()
         if looking_for in is_at:
             # Go back and re-calculate the previous ones
+            is_equal_at(is_equal, is_at)
             for duplicate in is_equal[looking_for] | {looking_for}:
                 is_at[duplicate] = is_at[looking_for]
                 next_to_visit.add(duplicate)
